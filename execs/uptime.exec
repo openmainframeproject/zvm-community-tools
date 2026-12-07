@@ -1,0 +1,99 @@
+/* UPTIME EXEC - show how long z/VM has been up, like Linux uptime  */
+/*                                                                  */
+/* Usage:  UPTIME             -> 14:32:10 up 3 days, 4:12, 2 users  */
+/*         UPTIME (PRETTY     -> up 3 days, 4 hours, 12 minutes     */
+/*         UPTIME (SINCE      -> 2026-11-22 10:20:05                */
+/*                                                                  */
+/* Gets the IPL timestamp from the "IPL at" line of Q CPLEVEL and   */
+/* subtracts it from the current date and time.                     */
+address command
+parse upper arg . '(' opts
+opts = strip(opts)
+ 
+/* Capture CP QUERY CPLEVEL output */
+'PIPE CP QUERY CPLEVEL | STEM cpl.'
+if rc <> 0 then call die 'QUERY CPLEVEL failed, RC='rc
+ 
+/* Find the line:  IPL at mm/dd/yy hh:mm:ss zone */
+iplline = ''
+do i = 1 to cpl.0
+  parse upper var cpl.i w1 w2 .
+  if w1 = 'IPL' & w2 = 'AT' then do
+    iplline = cpl.i
+    leave
+  end
+end
+if iplline = '' then call die 'No "IPL at" line in QUERY CPLEVEL output'
+ 
+parse var iplline . . idate itime izone .
+parse var idate mm '/' dd '/' yy
+if length(yy) = 2 then do
+  if yy < 70 then yy = '20'yy
+  else yy = '19'yy
+end
+ 
+/* Seconds since IPL */
+ibase = date('B', yy || mm || dd, 'S')
+isec  = tsecs(itime)
+nbase = date('B')
+nsec  = tsecs(time('N'))
+up    = (nbase - ibase) * 86400 + nsec - isec
+if up < 0 then call die 'IPL time is in the future; check clock/zone'
+ 
+days = up % 86400
+rem  = up // 86400
+hrs  = rem % 3600
+mins = rem // 3600 % 60
+ 
+/* UPTIME (SINCE */
+if opts = 'SINCE' | opts = 'S' then do
+  say yy'-'mm'-'dd itime
+  exit 0
+end
+ 
+/* UPTIME (PRETTY */
+if opts = 'PRETTY' | opts = 'P' then do
+  out = ''
+  if days > 0 then out = out || plural(days, 'day') || ', '
+  if hrs  > 0 then out = out || plural(hrs, 'hour') || ', '
+  out = out || plural(mins, 'minute')
+  say 'up' out
+  exit 0
+end
+ 
+/* Default: Linux-style one-liner */
+'PIPE CP QUERY USERS | STEM usr.'
+users = '?'
+if rc = 0 & usr.0 > 0 then do
+  users = word(usr.1, 1)
+  if \datatype(users, 'W') then users = '?'
+end
+ 
+if days > 0 then do
+  upstr = plural(days, 'day')',' hrs':'right(mins, 2, '0')
+end
+else if hrs > 0 then upstr = hrs':'right(mins, 2, '0')
+else upstr = mins 'min'
+ 
+if users = 1 then utxt = 'user'
+else utxt = 'users'
+say time('N') 'up' upstr',' users utxt
+exit 0
+ 
+/* hh:mm:ss -> seconds */
+tsecs: procedure
+  parse arg t
+  parse var t h ':' m ':' s
+  return h * 3600 + m * 60 + s
+ 
+/* 1 day / 2 days */
+plural: procedure
+  parse arg n, word
+  if n = 1 then return n word
+  return n word's'
+ 
+die:
+  parse arg msg
+  say 'UPTIME:' msg
+  exit 8
+ 
