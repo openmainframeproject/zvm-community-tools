@@ -3,5 +3,11 @@
 /* Licensed under the Apache License, Version 2.0                    */
 /* https://github.com/openmainframeproject/zvm-community-tools/execs */
 /*-------------------------------------------------------------------*/
+parse upper arg arg1 rest
+if arg1 = "?" | arg1 = "-H" | arg1 = "" & rest = "" then do
+  say "Name:  QA EXEC - run 'query accessed'"
+  say "Usage: QA"
+  exit 2
+end
 'query accessed'
-
+ 

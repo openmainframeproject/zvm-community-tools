@@ -79,12 +79,12 @@ printGroup: procedure
   lblWidth = 10
   firstLbl = left(label || ':', lblWidth)
   contLbl  = copies(' ', lblWidth)
-  w = words(ids)
+  w = WORDS(ids)
   idx = 1
   do while idx <= w                  /* up to 7 IDs per line */
     line = ''
     do j = idx to w
-      line = line word(ids, j)
+      line = line JUSTIFY(WORD(ids, j), 8)
       if j - idx + 1 = 7 then leave
     end
     line = strip(line)
@@ -159,7 +159,7 @@ printOutput:
             scpidCmd = 1
           else do                    /* cmd not found */
             scpidCmd = 0
-            linuxIDs = "WARNING: SCPID command not found"
+            linuxIDs = "WARNING! SCPID command not found"
           end
         end
         if scpidCmd = 1 then do /* check for Linux */
@@ -193,4 +193,4 @@ printOutput:
   call printGroup 'Others', otherIDs
   say "Total:"  numUsrs
 return                               /* printOutput() */
-
+ 

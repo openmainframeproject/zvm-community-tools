@@ -1,6 +1,12 @@
 /* QCPUPOOL EXEC - Query all CPU pools and their members */
+parse upper arg arg1 rest
+if arg1 = "?" | arg1 = "-H" then do
+  say "Name:  QCPUPOOL EXEC - Query all CPU pools and their members"
+  say "Usage: QCPUPOOL"
+  exit 2
+end
  
-'PIPE CP QUERY USERID | SPEC W3 | VAR LPAR'
+'PIPE CP QUERY USERID | SPEC W3 | VAR lpar'
 say 'LPAR:' lpar
 say
  
@@ -8,14 +14,14 @@ say
 'PIPE CP QUERY CPUPOOL ALL | STEM POOL.'
 say 'QUERY CPUPOOL ALL'
 do i = 1 to pool.0
-   say pool.i
+  say pool.i
 end
 say
  
 /* Skip heading lines and process each pool */
 do i = 1 to pool.0
-   line = strip(pool.i)
-   if line = '' then iterate      /* ignore blank lines and headers */
-   if word(line,1) = 'Pool' then iterate
+  line = strip(pool.i)
+  if line = '' then iterate      /* ignore blank lines and headers */
+  if word(line,1) = 'Pool' then iterate
 end
  

@@ -7,8 +7,19 @@
 /* Gets the IPL timestamp from the "IPL at" line of Q CPLEVEL and   */
 /* subtracts it from the current date and time.                     */
 address command
-parse upper arg . '(' opts
+parse upper arg arg1 . '(' opts
 opts = strip(opts)
+if arg1 = '-H' | arg1 = '?' | arg1 = 'HELP' then do
+  say 'Name:  UPTIME EXEC - show how long z/VM has been running'
+  say 'Usage: UPTIME [(PRETTY|SINCE)]'
+  say '       UPTIME (P'
+  say '       UPTIME (S'
+  say 'Options:'
+  say '  PRETTY  Show elapsed time in words'
+  say '  SINCE   Show the date and time z/VM was IPLed'
+  say '  Default Show an uptime summary and logged-on-user count'
+  exit 0
+end
  
 /* Capture CP QUERY CPLEVEL output */
 'PIPE CP QUERY CPLEVEL | STEM cpl.'

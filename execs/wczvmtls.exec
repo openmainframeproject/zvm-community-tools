@@ -5,12 +5,16 @@
 /* Source: https://github.com/mike99mac/zvm-tools                    */
 /*-------------------------------------------------------------------*/
 execs = "CALC CALCDASD CALCOSA CFM CFN CFT COPYDISK CPFORMAT ",
-||"DIFF GREP HEAD HISTORY MAN MKVMARC QA QCPUPOOLS RFN RFT RM ",
-||"SPC SSICMD TAIL WC WCZVMTLS WHICH WHO"
+||"CURL DIFF FINDZOSS GREP HEAD HISTORY MAN QA QCPUPOOLS RFN ",
+||"RFT RM SPC SSICMD TAIL UPTIME WC WCZVMTLS WGET WHICH WHO WHOG"
 files = ""                           /* list of EXECs */
+numExecs = 0
 do i = 1 to WORDS(execs)
+  numExecs = numExecs + 1
   nextFile = SUBWORD(execs,i,1) "EXEC A" /* change if different fm */
   files = files nextFile
 end
 wc files
+say
+say numExecs 'EXECs'
  
